@@ -207,11 +207,14 @@ async def on_ready():
     except Exception as e:
         print(e)
 
+def crea_comando(nome_comando):
+    async def comando_callback(interaction: discord.Interaction):
+        embed = crea_embed(nome_comando, 0)
+        await interaction.response.send_message(embed=embed, view=PannelloView(nome_comando, 0), ephemeral=False)
+    return comando_callback
+
 for nome, descrizione, emoji in COMANDI:
-    async def comando_callback(interaction: discord.Interaction, nome=nome):
-        embed = crea_embed(nome, 0)
-        await interaction.response.send_message(embed=embed, view=PannelloView(nome, 0), ephemeral=False)
-    cmd = app_commands.Command(name=nome, description=f"{emoji} {descrizione}", callback=comando_callback)
+    cmd = app_commands.Command(name=nome, description=f"{emoji} {descrizione}", callback=crea_comando(nome))
     bot.tree.add_command(cmd)
 
 # Comando extra per lista
